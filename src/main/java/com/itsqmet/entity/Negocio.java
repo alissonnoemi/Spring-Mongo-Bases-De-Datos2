@@ -1,152 +1,83 @@
 package com.itsqmet.entity;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
+import org.bson.types.ObjectId;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.Email;
+import org.springframework.data.mongodb.core.index.Indexed;
 
 import java.util.List;
 
-@NoArgsConstructor
-@Data
-@Entity
-@Table(name = "negocios")
+@Document(collection = "negocios")
 public class Negocio {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idNegocio;
-    @NotBlank(message = "El nombre completo es obligatorio")
-    @Size(max = 100, message = "El nombre completo no debe exceder 100 caracteres")
+    private ObjectId id;
+
+    @NotBlank
     private String nombreCompleto;
-    @Column(unique = true)
-    @NotBlank(message = "El email profesional es obligatorio")
-    @Email(message = "Debe ingresar un email válido")
-    private String email;
-    @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
-    private String password;
-    @NotBlank(message = "El nombre del negocio es obligatorio")
+
+    @NotBlank
     private String nombreNegocio;
-    @NotBlank(message = "El tipo de negocio es obligatorio")
-    private String tipoNegocio;
+
+    @NotBlank
     private String direccion;
+
+    @NotBlank
     private String telefono;
-    @Column(unique = true) // El RUC DEBE ser único para cada negocio
-    @NotBlank(message = "El RUC es obligatorio")
-    @Size(min = 10, max = 13, message = "El RUC debe tener entre 10 y 13 dígitos")
+
+    @NotBlank
+    private String tipoNegocio;
+
+    @Email
+    @Indexed(unique = true)
+    private String email;
+
+    @NotBlank
+    private String password;
+
+    @Indexed(unique = true)
     private String ruc;
-    private String plan;
-    @OneToMany(mappedBy = "negocio", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<Profesional> profesionales;
-    @OneToMany(mappedBy = "negocio", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<Servicio> servicios;
-    @ManyToOne
-    @JoinColumn(name = "rol_id")
-    private Rol rol;
 
-    public Rol getRol() {
-        return rol;
-    }
+    private List<ObjectId> profesionalesIds;
+    private List<ObjectId> serviciosIds;
 
-    public void setRol(Rol rol) {
-        this.rol = rol;
-    }
+    private ObjectId rolId;
 
-    public Long getIdNegocio() {
-        return idNegocio;
-    }
+    // Getters y Setters
+    public ObjectId getId() { return id; }
+    public void setId(ObjectId id) { this.id = id; }
 
-    public void setIdNegocio(Long idNegocio) {
-        this.idNegocio = idNegocio;
-    }
+    public String getNombreCompleto() { return nombreCompleto; }
+    public void setNombreCompleto(String nombreCompleto) { this.nombreCompleto = nombreCompleto; }
 
-    public String getNombreCompleto() {
-        return nombreCompleto;
-    }
+    public String getNombreNegocio() { return nombreNegocio; }
+    public void setNombreNegocio(String nombreNegocio) { this.nombreNegocio = nombreNegocio; }
 
-    public void setNombreCompleto(String nombreCompleto) {
-        this.nombreCompleto = nombreCompleto;
-    }
+    public String getDireccion() { return direccion; }
+    public void setDireccion(String direccion) { this.direccion = direccion; }
 
-    public String getEmail() {
-        return email;
-    }
+    public String getTelefono() { return telefono; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+    public String getTipoNegocio() { return tipoNegocio; }
+    public void setTipoNegocio(String tipoNegocio) { this.tipoNegocio = tipoNegocio; }
 
-    public String getPassword() {
-        return password;
-    }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
 
-    public String getNombreNegocio() {
-        return nombreNegocio;
-    }
+    public String getRuc() { return ruc; }
+    public void setRuc(String ruc) { this.ruc = ruc; }
 
-    public void setNombreNegocio(String nombreNegocio) {
-        this.nombreNegocio = nombreNegocio;
-    }
+    public List<ObjectId> getProfesionalesIds() { return profesionalesIds; }
+    public void setProfesionalesIds(List<ObjectId> profesionalesIds) { this.profesionalesIds = profesionalesIds; }
 
-    public String getTipoNegocio() {
-        return tipoNegocio;
-    }
+    public List<ObjectId> getServiciosIds() { return serviciosIds; }
+    public void setServiciosIds(List<ObjectId> serviciosIds) { this.serviciosIds = serviciosIds; }
 
-    public void setTipoNegocio(String tipoNegocio) {
-        this.tipoNegocio = tipoNegocio;
-    }
-
-    public String getDireccion() {
-        return direccion;
-    }
-
-    public void setDireccion(String direccion) {
-        this.direccion = direccion;
-    }
-
-    public String getTelefono() {
-        return telefono;
-    }
-
-    public void setTelefono(String telefono) {
-        this.telefono = telefono;
-    }
-
-    public String getRuc() {
-        return ruc;
-    }
-
-    public void setRuc(String ruc) {
-        this.ruc = ruc;
-    }
-
-    public String getPlan() {
-        return plan;
-    }
-
-    public void setPlan(String plan) {
-        this.plan = plan;
-    }
-
-    public List<Profesional> getProfesionales() {
-        return profesionales;
-    }
-
-    public void setProfesionales(List<Profesional> profesionales) {
-        this.profesionales = profesionales;
-    }
-
-    public List<Servicio> getServicios() {
-        return servicios;
-    }
-
-    public void setServicios(List<Servicio> servicios) {
-        this.servicios = servicios;
-    }
+    public ObjectId getRolId() { return rolId; }
+    public void setRolId(ObjectId rolId) { this.rolId = rolId; }
 }

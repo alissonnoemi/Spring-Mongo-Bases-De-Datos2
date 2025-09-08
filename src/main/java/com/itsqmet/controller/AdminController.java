@@ -13,19 +13,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.List;
 
 @Controller
-@RequestMapping ("/admin")
+@RequestMapping("/admin")
 public class AdminController {
     @Autowired
     private ProfesionalServicio profesionalServicio;
     @Autowired
     private NegocioServicio negocioServicio;
+
     @GetMapping
     public String admin() {
         return "pages/panelAdmin";
     }
+
     @GetMapping("/adminPanel")
     public String mostrarPanelAdmin(Model model) {
-        // Traer todos los profesionales y negocios
         List<Profesional> profesionales = profesionalServicio.obtenerTodosLosProfesionales();
         List<Negocio> negocios = negocioServicio.obtenerTodosLosNegocios();
 
@@ -34,6 +35,4 @@ public class AdminController {
 
         return "pages/panelAdmin";
     }
-
-
 }

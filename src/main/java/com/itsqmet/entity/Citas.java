@@ -1,117 +1,68 @@
 package com.itsqmet.entity;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
-import lombok.Data;
-import org.springframework.format.annotation.DateTimeFormat;
+import org.bson.types.ObjectId;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 
-@Data
-@Entity
+@Document(collection = "citas")
 public class Citas {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idCita;
-    @NotNull(message = "La fecha y hora de inicio de la cita es obligatoria")
-    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
-    @FutureOrPresent(message = "La fecha y hora de inicio debe ser en el presente o futuro")
+    private ObjectId id;
+
+    @NotNull
     private LocalDateTime fechaHoraInicio;
-    @NotNull(message = "La fecha y hora de fin de la cita es obligatoria")
-    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+
+    @NotNull
     private LocalDateTime fechaHoraFin;
-    @Min(value = 1, message = "La duración del servicio debe ser al menos 1 hora")
-    @Max(value = 24, message = "La duración del servicio no puede exceder 24 horas")
+
     private Long duracionServicioHoras;
-    @Column(name = "estado_cita", nullable = false)
-    @Enumerated(EnumType.STRING)
+
     private EstadoCita estadoCita;
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_cliente", nullable = false)
-    private Cliente cliente;
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_servicio", nullable = false)
-    private Servicio servicio;
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_profesional", nullable = false)
-    private Profesional profesional;
-    public enum EstadoCita {
-        PENDIENTE, CONFIRMADA, COMPLETADA, CANCELADA, REPROGRAMADA
-    }
-    @ManyToOne (fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_negocio", nullable = false)
-    private Negocio negocio;
 
-    public Negocio getNegocio() {
-        return negocio;
-    }
+    private ObjectId clienteId;
+    private ObjectId servicioId;
+    private ObjectId profesionalId;
+    private ObjectId negocioId;
 
-    public void setNegocio(Negocio negocio) {
-        this.negocio = negocio;
-    }
+    private String observaciones;
+    private boolean notificado;
 
-    public Long getIdCita() {
-        return idCita;
-    }
+    public enum EstadoCita { PENDIENTE, CONFIRMADA, COMPLETADA, CANCELADA, REPROGRAMADA }
 
-    public void setIdCita(Long idCita) {
-        this.idCita = idCita;
-    }
+    // Getters y Setters
+    public ObjectId getId() { return id; }
+    public void setId(ObjectId id) { this.id = id; }
 
-    public LocalDateTime getFechaHoraInicio() {
-        return fechaHoraInicio;
-    }
+    public LocalDateTime getFechaHoraInicio() { return fechaHoraInicio; }
+    public void setFechaHoraInicio(LocalDateTime fechaHoraInicio) { this.fechaHoraInicio = fechaHoraInicio; }
 
-    public void setFechaHoraInicio(LocalDateTime fechaHoraInicio) {
-        this.fechaHoraInicio = fechaHoraInicio;
-    }
+    public LocalDateTime getFechaHoraFin() { return fechaHoraFin; }
+    public void setFechaHoraFin(LocalDateTime fechaHoraFin) { this.fechaHoraFin = fechaHoraFin; }
 
-    public LocalDateTime getFechaHoraFin() {
-        return fechaHoraFin;
-    }
+    public Long getDuracionServicioHoras() { return duracionServicioHoras; }
+    public void setDuracionServicioHoras(Long duracionServicioHoras) { this.duracionServicioHoras = duracionServicioHoras; }
 
-    public void setFechaHoraFin(LocalDateTime fechaHoraFin) {
-        this.fechaHoraFin = fechaHoraFin;
-    }
+    public EstadoCita getEstadoCita() { return estadoCita; }
+    public void setEstadoCita(EstadoCita estadoCita) { this.estadoCita = estadoCita; }
 
-    public Long getDuracionServicioHoras() {
-        return duracionServicioHoras;
-    }
+    public ObjectId getClienteId() { return clienteId; }
+    public void setClienteId(ObjectId clienteId) { this.clienteId = clienteId; }
 
-    public void setDuracionServicioHoras(Long duracionServicioHoras) {
-        this.duracionServicioHoras = duracionServicioHoras;
-    }
+    public ObjectId getServicioId() { return servicioId; }
+    public void setServicioId(ObjectId servicioId) { this.servicioId = servicioId; }
 
-    public EstadoCita getEstadoCita() {
-        return estadoCita;
-    }
+    public ObjectId getProfesionalId() { return profesionalId; }
+    public void setProfesionalId(ObjectId profesionalId) { this.profesionalId = profesionalId; }
 
-    public void setEstadoCita(EstadoCita estadoCita) {
-        this.estadoCita = estadoCita;
-    }
+    public ObjectId getNegocioId() { return negocioId; }
+    public void setNegocioId(ObjectId negocioId) { this.negocioId = negocioId; }
 
-    public Cliente getCliente() {
-        return cliente;
-    }
+    public String getObservaciones() { return observaciones; }
+    public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
 
-    public void setCliente(Cliente cliente) {
-        this.cliente = cliente;
-    }
-
-    public Servicio getServicio() {
-        return servicio;
-    }
-
-    public void setServicio(Servicio servicio) {
-        this.servicio = servicio;
-    }
-
-    public Profesional getProfesional() {
-        return profesional;
-    }
-
-    public void setProfesional(Profesional profesional) {
-        this.profesional = profesional;
-    }
+    public boolean isNotificado() { return notificado; }
+    public void setNotificado(boolean notificado) { this.notificado = notificado; }
 }

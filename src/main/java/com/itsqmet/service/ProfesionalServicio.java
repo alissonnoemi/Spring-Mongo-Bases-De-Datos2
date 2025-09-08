@@ -4,9 +4,10 @@ import com.itsqmet.entity.Negocio;
 import com.itsqmet.entity.Profesional;
 import com.itsqmet.repository.negocioRepositorio;
 import com.itsqmet.repository.profesionalRepositorio;
-import jakarta.transaction.Transactional;
+import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,49 +17,47 @@ public class ProfesionalServicio {
 
     @Autowired
     private profesionalRepositorio profesionalRepositorio;
+
     @Autowired
-    private negocioRepositorio negocioRepositorio; // Para validar la existencia del negocio
+    private negocioRepositorio negocioRepositorio;
 
     public List<Profesional> obtenerTodosLosProfesionales() {
         return profesionalRepositorio.findAll();
     }
 
-    public Optional<Profesional> obtenerProfesionalPorId(Long id) {
-        return profesionalRepositorio.findById(id);
+    public Optional<Profesional> obtenerProfesionalPorId(String id) {
+        return profesionalRepositorio.findById(new ObjectId(id));
     }
 
     @Transactional
     public Profesional guardarProfesional(Profesional profesional) {
-        // Validar que el negocio asociado exista
-        if (profesional.getNegocio() == null || profesional.getNegocio().getIdNegocio() == null) {
-            throw new IllegalArgumentException("El negocio asociado es obligatorio.");
+        if (profesional.getNegocioId() == null) {
+            throw new IllegalArgumentException("Negocio asociado obligatorio");
         }
-        Negocio negocio = negocioRepositorio.findById(profesional.getNegocio().getIdNegocio())
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado con ID: " + profesional.getNegocio().getIdNegocio()));
-
-        profesional.setNegocio(negocio); // Asegura que el objeto negocio esté gestionado por JPA
         return profesionalRepositorio.save(profesional);
     }
 
     @Transactional
-    public Profesional editarProfesional(Long id, Profesional profesionalActualizado) {
-        Profesional profesionalExistente = profesionalRepositorio.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Profesional no encontrado con ID: " + id));
-        profesionalExistente.setNombreCompleto(profesionalActualizado.getNombreCompleto());
-        profesionalExistente.setEspecialidad(profesionalActualizado.getEspecialidad());
-        profesionalExistente.setTelefono(profesionalActualizado.getTelefono());
-        profesionalExistente.setEmail(profesionalActualizado.getEmail());
-        return profesionalRepositorio.save(profesionalExistente);
+    public Profesional editarProfesional(String id, Profesional profesionalActualizado) {
+        Profesional existente = profesionalRepositorio.findById(new ObjectId(id))
+                .orElseThrow(() -> new IllegalArgumentException("Profesional no encontrado"));
+
+        existente.setNombreCompleto(profesionalActualizado.getNombreCompleto());
+        existente.setEspecialidad(profesionalActualizado.getEspecialidad());
+        existente.setTelefono(profesionalActualizado.getTelefono());
+        existente.setEmail(profesionalActualizado.getEmail());
+        return profesionalRepositorio.save(existente);
     }
 
-    public void eliminarProfesional(Long id) {
-        if (!profesionalRepositorio.existsById(id)) {
-            throw new IllegalArgumentException("Profesional no encontrado con ID: " + id);
+    public void eliminarProfesional(String id) {
+        ObjectId objectId = new ObjectId(id);
+        if (!profesionalRepositorio.existsById(objectId)) {
+            throw new IllegalArgumentException("Profesional no encontrado");
         }
-        profesionalRepositorio.deleteById(id);
+        profesionalRepositorio.deleteById(objectId);
     }
 
-    public List<Profesional> obtenerProfesionalesPorNegocio(Long idNegocio) {
-        return profesionalRepositorio.findByNegocio_IdNegocio(idNegocio);
+    public List<Profesional> obtenerProfesionalesPorNegocio(String idNegocio) {
+        return profesionalRepositorio.findByNegocioId(new ObjectId(idNegocio));
     }
 }

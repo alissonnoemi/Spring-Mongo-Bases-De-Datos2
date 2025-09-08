@@ -1,41 +1,35 @@
 package com.itsqmet.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import org.bson.types.ObjectId;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
 
-@Entity
+@Document(collection = "roles")
 public class Rol {
     @Id
-    @GeneratedValue (strategy = jakarta.persistence.GenerationType.IDENTITY)
-    private Long id;
+    private ObjectId id;
+
     private String nombre;
-    @OneToMany(mappedBy = "rol")
-    private List<Cliente> clientes;
-    @OneToMany (mappedBy = "rol")
-    private List<Negocio> negocios;
-    @OneToMany (mappedBy = "rol")
-    private  List<Admin> admin;
 
-    public Rol() {
-    }
+    private List<ObjectId> clientesIds;
+    private List<ObjectId> negociosIds;
+    private List<ObjectId> adminIds;
 
-    public Long getId() {
-        return id;
-    }
+    // Getters y Setters
+    public ObjectId getId() { return id; }
+    public void setId(ObjectId id) { this.id = id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
 
-    public String getNombre() {
-        return nombre;
-    }
+    public List<ObjectId> getClientesIds() { return clientesIds; }
+    public void setClientesIds(List<ObjectId> clientesIds) { this.clientesIds = clientesIds; }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+    public List<ObjectId> getNegociosIds() { return negociosIds; }
+    public void setNegociosIds(List<ObjectId> negociosIds) { this.negociosIds = negociosIds; }
+
+    public List<ObjectId> getAdminIds() { return adminIds; }
+    public void setAdminIds(List<ObjectId> adminIds) { this.adminIds = adminIds; }
 }

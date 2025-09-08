@@ -1,40 +1,26 @@
 package com.itsqmet.repository;
 
 import com.itsqmet.entity.Citas;
-import com.itsqmet.entity.Cliente;
-import com.itsqmet.entity.Negocio;
-import com.itsqmet.entity.Profesional;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.bson.types.ObjectId;
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
-public interface citasRepositorio extends JpaRepository<Citas, Long> {
+public interface citasRepositorio extends MongoRepository<Citas, ObjectId> {
 
-    List<Citas> findByClienteOrderByFechaHoraInicioAsc(Cliente cliente);
+    List<Citas> findByClienteIdOrderByFechaHoraInicioAsc(ObjectId clienteId);
+    List<Citas> findByProfesionalIdOrderByFechaHoraInicioAsc(ObjectId profesionalId);
 
-    List<Citas> findByProfesionalOrderByFechaHoraInicioAsc(Profesional profesional);
+    @Query("{ 'negocioId': ?0 }")
+    List<Citas> findByNegocioIdOrderByFechaHoraInicioAsc(ObjectId negocioId);
 
-    List<Citas> findByProfesional_NegocioOrderByFechaHoraInicioAsc(Negocio negocio);
-        List<Citas> findByClienteId(Long idCliente);
+    @Query("{ 'profesionalId': ?0, 'fechaHoraInicio': { $lte: ?2 }, 'fechaHoraFin': { $gte: ?1 } }")
+    List<Citas> findConflictingAppointments(ObjectId profesionalId, LocalDateTime inicio, LocalDateTime fin);
 
-    // Conflictos para nueva cita
-    @Query("SELECT c FROM Citas c WHERE c.profesional = :profesional " +
-            "AND c.fechaHoraInicio <= :finCitaNueva AND c.fechaHoraFin >= :inicioCitaNueva")
-    List<Citas> findConflictingAppointments(@Param("profesional") Profesional profesional,
-                                            @Param("inicioCitaNueva") LocalDateTime inicioCitaNueva,
-                                            @Param("finCitaNueva") LocalDateTime finCitaNueva);
-
-    // Conflictos para actualizar cita (excluye la propia)
-    @Query("SELECT c FROM Citas c WHERE c.profesional = :profesional " +
-            "AND c.idCita != :idCitaActual " +
-            "AND c.fechaHoraInicio <= :finCitaNueva AND c.fechaHoraFin >= :inicioCitaNueva")
-    List<Citas> findConflictingAppointmentsExcludingSelf(@Param("profesional") Profesional profesional,
-                                                         @Param("inicioCitaNueva") LocalDateTime inicioCitaNueva,
-                                                         @Param("finCitaNueva") LocalDateTime finCitaNueva,
-                                                         @Param("idCitaActual") Long idCitaActual);
+    @Query("{ 'profesionalId': ?0, '_id': { $ne: ?3 }, 'fechaHoraInicio': { $lte: ?2 }, 'fechaHoraFin': { $gte: ?1 } }")
+    List<Citas> findConflictingAppointmentsExcludingSelf(ObjectId profesionalId, LocalDateTime inicio, LocalDateTime fin, ObjectId idCitaActual);
 }

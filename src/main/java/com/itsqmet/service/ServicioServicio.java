@@ -1,72 +1,67 @@
 package com.itsqmet.service;
 
-import com.itsqmet.entity.Negocio;
 import com.itsqmet.entity.Servicio;
-import com.itsqmet.repository.negocioRepositorio;
+import com.itsqmet.entity.Negocio;
 import com.itsqmet.repository.servicioRepositorio;
-import jakarta.transaction.Transactional;
+import com.itsqmet.repository.negocioRepositorio;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
+import org.bson.types.ObjectId;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ServicioServicio {
 
     @Autowired
     private servicioRepositorio servicioRepositorio;
+
     @Autowired
-    private negocioRepositorio negocioRepositorio; // Para validar el negocio asociado
+    private negocioRepositorio negocioRepositorio;
 
     public List<Servicio> obtenerTodosLosServicios() {
         return servicioRepositorio.findAll();
     }
 
-    public Optional<Servicio> obtenerServicioPorId(Long id) {
-        return servicioRepositorio.findById(id);
+    public Servicio obtenerServicioPorId(String id) {
+        return servicioRepositorio.findById(new ObjectId(id)).orElse(null);
     }
 
     @Transactional
     public Servicio guardarServicio(Servicio servicio) {
-        // Validar que el negocio asociado exista
-        if (servicio.getNegocio() == null || servicio.getNegocio().getIdNegocio() == null) {
-            throw new IllegalArgumentException("El negocio asociado es obligatorio para el servicio.");
+        if (servicio.getNegocioId() == null) {
+            throw new IllegalArgumentException("El negocio asociado es obligatorio.");
         }
-        Negocio negocio = negocioRepositorio.findById(servicio.getNegocio().getIdNegocio())
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado con ID: " + servicio.getNegocio().getIdNegocio()));
-
-        servicio.setNegocio(negocio);
+        Negocio negocio = negocioRepositorio.findById(servicio.getNegocioId())
+                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado con ID: " + servicio.getNegocioId()));
+        servicio.setNegocioId(negocio.getId());
         return servicioRepositorio.save(servicio);
     }
 
     @Transactional
-    public Servicio actualizarServicio(Long id, Servicio servicioActualizado) {
-        Servicio servicioExistente = servicioRepositorio.findById(id)
+    public Servicio actualizarServicio(String id, Servicio servicioActualizado) {
+        Servicio existente = servicioRepositorio.findById(new ObjectId(id))
                 .orElseThrow(() -> new IllegalArgumentException("Servicio no encontrado con ID: " + id));
-
-        servicioExistente.setNombre(servicioActualizado.getNombre());
-        servicioExistente.setPrecio(servicioActualizado.getPrecio());
-        servicioExistente.setDuracionHoras(servicioActualizado.getDuracionHoras());
-
-        // Si se actualiza el negocio
-        if (servicioActualizado.getNegocio() != null && servicioActualizado.getNegocio().getIdNegocio() != null) {
-            Negocio nuevoNegocio = negocioRepositorio.findById(servicioActualizado.getNegocio().getIdNegocio())
-                    .orElseThrow(() -> new IllegalArgumentException("Nuevo Negocio no encontrado con ID: " + servicioActualizado.getNegocio().getIdNegocio()));
-            servicioExistente.setNegocio(nuevoNegocio);
+        existente.setNombre(servicioActualizado.getNombre());
+        existente.setPrecio(servicioActualizado.getPrecio());
+        existente.setDuracionHoras(servicioActualizado.getDuracionHoras());
+        if (servicioActualizado.getNegocioId() != null) {
+            Negocio negocio = negocioRepositorio.findById(servicioActualizado.getNegocioId())
+                    .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado con ID: " + servicioActualizado.getNegocioId()));
+            existente.setNegocioId(negocio.getId());
         }
-
-        return servicioRepositorio.save(servicioExistente);
+        return servicioRepositorio.save(existente);
     }
 
-    public void eliminarServicio(Long id) {
-        if (!servicioRepositorio.existsById(id)) {
+    public void eliminarServicio(String id) {
+        ObjectId oid = new ObjectId(id);
+        if (!servicioRepositorio.existsById(oid)) {
             throw new IllegalArgumentException("Servicio no encontrado con ID: " + id);
         }
-        servicioRepositorio.deleteById(id);
+        servicioRepositorio.deleteById(oid);
     }
 
-    public List<Servicio> obtenerServiciosPorNegocio(Long idNegocio) {
-        return servicioRepositorio.findByNegocio_IdNegocio(idNegocio);
+    public List<Servicio> obtenerServiciosPorNegocio(String negocioId) {
+        return servicioRepositorio.findByNegocioId(new ObjectId(negocioId));
     }
 }

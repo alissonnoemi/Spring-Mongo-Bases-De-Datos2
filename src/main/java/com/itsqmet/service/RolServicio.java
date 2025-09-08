@@ -2,6 +2,7 @@ package com.itsqmet.service;
 
 import com.itsqmet.entity.Rol;
 import com.itsqmet.repository.RolRepository;
+import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +19,7 @@ public class RolServicio {
         return rolRepositorio.findAll();
     }
 
-    public Optional<Rol> obtenerRolPorId(Long id) {
+    public Optional<Rol> obtenerRolPorId(ObjectId id) {
         return rolRepositorio.findById(id);
     }
 }

@@ -1,15 +1,14 @@
 package com.itsqmet.entity;
-
-import jakarta.persistence.*;
 import lombok.Data;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.MongoId;
 
 @Data
-@Entity
+@Document
 public class Permiso {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @MongoId
     private Long id;
-    @Column(unique = true, nullable = false)
     private String nombre;
     private String descripcion;
+
 }

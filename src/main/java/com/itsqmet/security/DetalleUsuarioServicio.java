@@ -3,21 +3,17 @@ package com.itsqmet.security;
 import com.itsqmet.entity.Admin;
 import com.itsqmet.entity.Cliente;
 import com.itsqmet.entity.Negocio;
+import com.itsqmet.entity.Rol;
 import com.itsqmet.repository.AdminRepositorio;
 import com.itsqmet.repository.clienteRepositorio;
 import com.itsqmet.repository.negocioRepositorio;
+import com.itsqmet.repository.RolRepository;
+import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.*;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class DetalleUsuarioServicio implements UserDetailsService {
@@ -31,48 +27,49 @@ public class DetalleUsuarioServicio implements UserDetailsService {
     @Autowired
     private AdminRepositorio adminRepositorio;
 
+    @Autowired
+    private RolRepository rolRepositorio;
+
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-
-        // 1️⃣ Admin primero
-        Optional<Admin> adminOptional = adminRepositorio.findByEmail(email);
-        if (adminOptional.isPresent()) {
-            Admin admin = adminOptional.get();
-            Collection<? extends GrantedAuthority> authorities =
-                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN"));
-            return User.builder()
-                    .username(admin.getEmail())
-                    .password(admin.getPassword())
-                    .authorities(authorities)
-                    .build();
+        // Buscar Admin
+        Optional<Admin> admin = adminRepositorio.findByEmail(email);
+        if(admin.isPresent()) {
+            Admin a = admin.get();
+            List<SimpleGrantedAuthority> roles = obtenerRoles(a.getRolId());
+            return new User(a.getEmail(), a.getPassword(), roles);
         }
 
-        // 2️⃣ Negocio
-        Optional<Negocio> negocioOptional = negocioRepositorio.findByEmail(email);
-        if (negocioOptional.isPresent()) {
-            Negocio negocio = negocioOptional.get();
-            Collection<? extends GrantedAuthority> authorities =
-                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_NEGOCIO"));
-            return User.builder()
-                    .username(negocio.getEmail())
-                    .password(negocio.getPassword())
-                    .authorities(authorities)
-                    .build();
+        // Buscar Negocio
+        Optional<Negocio> negocio = negocioRepositorio.findByEmail(email);
+        if(negocio.isPresent()) {
+            Negocio n = negocio.get();
+            List<SimpleGrantedAuthority> roles = obtenerRoles(n.getRolId());
+            return new User(n.getEmail(), n.getPassword(), roles);
         }
 
-        // 3️⃣ Cliente
-        Optional<Cliente> clienteOptional = clienteRepositorio.findByEmail(email);
-        if (clienteOptional.isPresent()) {
-            Cliente cliente = clienteOptional.get();
-            Collection<? extends GrantedAuthority> authorities =
-                    Collections.singletonList(new SimpleGrantedAuthority("ROLE_CLIENTE"));
-            return User.builder()
-                    .username(cliente.getEmail())
-                    .password(cliente.getPassword())
-                    .authorities(authorities)
-                    .build();
+        // Buscar Cliente
+        Optional<Cliente> cliente = clienteRepositorio.findByEmail(email);
+        if(cliente.isPresent()) {
+            Cliente c = cliente.get();
+            List<SimpleGrantedAuthority> roles = obtenerRoles(c.getRolId());
+            return new User(c.getEmail(), c.getPassword(), roles);
         }
 
-        throw new UsernameNotFoundException("No se encontró usuario con el email: " + email);
+        throw new UsernameNotFoundException("Usuario no encontrado: " + email);
+    }
+
+    // Obtiene los roles desde la colección 'roles'
+    private List<SimpleGrantedAuthority> obtenerRoles(ObjectId rolId) {
+        if (rolId == null) {
+            return Collections.emptyList();
+        }
+        Optional<Rol> rol = rolRepositorio.findById(rolId);
+        if (rol.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return Collections.singletonList(
+                new SimpleGrantedAuthority("ROLE_" + rol.get().getNombre().toUpperCase())
+        );
     }
 }

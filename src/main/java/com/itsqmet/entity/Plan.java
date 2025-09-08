@@ -1,16 +1,16 @@
 package com.itsqmet.entity;
 
-import jakarta.persistence.*;
 import lombok.Data;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.MongoId;
+
 import java.math.BigDecimal;
 
-@Entity
+@Document
 @Data
 public class Plan {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @MongoId
     private  long id;
-    @Column(unique = true)
     private String nombre;
     private String descripcion;
     private Double precio;

@@ -4,15 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title th:text="${cliente.id != null ? 'Editar Cliente' : 'Registro de Cliente'}">Registro de Cliente - AgendaPro Connect</title>
+
+  <!-- CSS -->
   <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet"/>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-  <link rel="stylesheet" th:href="@{/css/salonesBelleza.css}">
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+ <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <main class="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
   <div class="max-w-md w-full bg-white p-8 rounded-lg shadow-xl animate__animated animate__fadeInDown">
@@ -39,6 +41,7 @@
         <span th:text="${mensajeCuerpo}"></span>
       </div>
 
+      <!-- Nombre Completo -->
       <div>
         <label for="nombreCompleto" class="block text-sm font-medium text-gray-700">Nombre Completo</label>
         <div class="mt-1">
@@ -49,6 +52,7 @@
         <p th:if="${#fields.hasErrors('nombreCompleto')}" th:errors="*{nombreCompleto}" class="text-red-500 text-xs italic mt-1"></p>
       </div>
 
+      <!-- Email -->
       <div>
         <label for="email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
         <div class="mt-1">
@@ -59,6 +63,7 @@
         <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-red-500 text-xs italic mt-1"></p>
       </div>
 
+      <!-- Password -->
       <div>
         <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
         <div class="mt-1">
@@ -69,6 +74,7 @@
         <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-red-500 text-xs italic mt-1"></p>
       </div>
 
+      <!-- Fecha de Nacimiento -->
       <div>
         <label for="fechaNacimiento" class="block text-sm font-medium text-gray-700">Fecha de Nacimiento</label>
         <div class="mt-1">
@@ -79,30 +85,38 @@
         <p th:if="${#fields.hasErrors('fechaNacimiento')}" th:errors="*{fechaNacimiento}" class="text-red-500 text-xs italic mt-1"></p>
       </div>
 
+      <!-- Género -->
       <div>
         <label for="genero" class="block text-sm font-medium text-gray-700">Género</label>
         <div class="mt-1">
-          <select id="genero" th:field="*{genero}" required
-                  class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                  th:classappend="${#fields.hasErrors('genero') ? 'border-red-500' : ''}">
+          <select id="genero" th:field="*{genero}" required>
             <option value="" disabled selected>Selecciona tu género</option>
-            <option value="Masculino">Masculino</option>
-            <option value="Femenino">Femenino</option>
-            <option value="Otro">Otro</option>
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
+            <option value="O">Otro</option>
           </select>
+
         </div>
         <p th:if="${#fields.hasErrors('genero')}" th:errors="*{genero}" class="text-red-500 text-xs italic mt-1"></p>
       </div>
+
+      <!-- Rol -->
       <div class="block text-gray-700 text-sm font-semibold mb-2">
         <label for="rol" class="form-label">Rol</label>
-        <select id="rol" th:field="*{rol.id}">
-          <option th:each="rol:${roles}"
-                  th:value="${rol.id}"
-                  th:text="${rol.nombre}">
-            Seleccione Rol
+        <select name="rolId" required>
+          <option value="" disabled selected>Seleccione un rol</option>
+          <option th:each="rol : ${roles}"
+                  th:value="${rol.id.toHexString()}"
+                  th:text="${rol.nombre}"
+                  th:selected="${cliente.rolId != null and cliente.rolId.toHexString() == rol.id.toHexString()}">
           </option>
         </select>
+
+
+
       </div>
+
+      <!-- Teléfono -->
       <div>
         <label for="telefono" class="block text-sm font-medium text-gray-700">Teléfono</label>
         <div class="mt-1">
@@ -113,6 +127,7 @@
         <p th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}" class="text-red-500 text-xs italic mt-1"></p>
       </div>
 
+      <!-- Botón -->
       <div>
         <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-base font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300"
                 th:text="${cliente.id != null ? 'Actualizar Cliente' : 'Crear Cuenta'}">
@@ -127,9 +142,9 @@
         <a th:href="@{/listaClientes}" class="font-medium text-indigo-600 hover:text-indigo-500">Volver a la lista de clientes</a>
       </span>
     </div>
-
   </div>
 </main>
+
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

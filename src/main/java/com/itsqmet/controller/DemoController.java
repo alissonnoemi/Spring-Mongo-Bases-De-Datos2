@@ -12,16 +12,19 @@ import org.springframework.web.bind.annotation.PostMapping;
 @Controller
 public class DemoController {
     private DemoServicio demoServicio;
+
     public DemoController(DemoServicio demoServicio) {
         this.demoServicio = demoServicio;
     }
-    @PostMapping ("/guardarDemo")
-    public String guardarDemo(@Valid @ModelAttribute ("demo") Demo demo,
-                              BindingResult bildingResult, Model model) {
-        if (bildingResult.hasErrors()) {
-            model.addAttribute("errors", bildingResult.getAllErrors());
+
+    @PostMapping("/guardarDemo")
+    public String guardarDemo(@Valid @ModelAttribute("demo") Demo demo,
+                              BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("errors", bindingResult.getAllErrors());
             return "pages/demo";
-        }else {
+        } else {
+            demoServicio.guardarDemo(demo);
             return "redirect:/agradecimiento";
         }
     }
